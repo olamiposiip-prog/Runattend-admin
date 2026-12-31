@@ -1,4 +1,4 @@
-import {watchForUpdates} from './update.js';
+import {watchForUpdates,codeSheet} from './update.js';
 import {supabase,$,explain,h,when,note,title,button,rows,show,message,accountsPanel,passwordSheet,wireAuthHelpers} from './common.js';
 async function enter(id){
   const {data:p,error}=await supabase.from('profiles').select('*').eq('id',id).single();if(error)throw error;
@@ -11,8 +11,8 @@ async function enter(id){
     ...list('Problem reports','problem_reports',r=>[when(r.created_at)+' · '+(r.error_code||'no code'),r.message]),button('Change password',async()=>passwordSheet(),'secondary'));
 }
 const submit=(form,msg,fn)=>{$(form).onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;try{await fn(Object.fromEntries(new FormData(e.target)),e.target)}catch(err){message(msg,explain(err),'error')}finally{b.disabled=false}}};
-submit('#loginForm','#loginMsg',async d=>{const {data,error}=await supabase.auth.signInWithPassword({email:d.email.trim(),password:d.password});if(error)throw error;await enter(data.user.id)});
-submit('#signupForm','#signupMsg',async(d,f)=>{const {data,error}=await supabase.auth.signUp({email:d.email.trim(),password:d.password,options:{data:{role:'admin',full_name:d.full_name,staff_id:d.staff_id,phone:d.phone},emailRedirectTo:(window.WEB_URL||location.origin)+'/'}});if(error)throw error;if(data.user?.identities?.length===0)throw new Error('[AUTH-03] This email is already registered.');if(data.session)return enter(data.user.id);f.reset();message('#signupMsg','Request sent. Confirm your email, then log in.','success')});
+submit('#loginForm','#loginMsg',async d=>{const {data,error}=await supabase.auth.signInWithPassword({email:d.email.trim(),password:d.password});if(error?.code==='email_not_confirmed'){await supabase.auth.resend({type:'signup',email:d.email.trim()});codeSheet(d.email.trim(),'signup',enter)}if(error)throw error;await enter(data.user.id)});
+submit('#signupForm','#signupMsg',async(d,f)=>{const {data,error}=await supabase.auth.signUp({email:d.email.trim(),password:d.password,options:{data:{role:'admin',full_name:d.full_name,staff_id:d.staff_id,phone:d.phone},emailRedirectTo:(window.WEB_URL||location.origin)+'/'}});if(error)throw error;if(data.user?.identities?.length===0)throw new Error('[AUTH-03] This email is already registered.');if(data.session)return enter(data.user.id);f.reset();message('#signupMsg','Request sent. Enter the code sent to your email.','success');codeSheet(d.email.trim(),'signup',enter)});
 $('#goSignup').onclick=()=>show('signup');$('#goLogin').onclick=()=>show('login');
 $('#logout').onclick=async()=>{await supabase.auth.signOut();$('#dashContent').replaceChildren();show('login')};
 wireAuthHelpers();
