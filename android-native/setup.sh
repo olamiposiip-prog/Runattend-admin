@@ -11,7 +11,7 @@ for f in camera location.gps nfc bluetooth_le microphone; do
   sed -i "s|</manifest>|    <uses-feature android:name=\"android.hardware.$f\" android:required=\"false\" />\n</manifest>|" "$MANIFEST"
 done
 if [[ "$GITHUB_REPOSITORY" == */Runattend-app ]]; then
-  sed -i 's|</activity>|    <intent-filter android:autoVerify="true">\n                <action android:name="android.intent.action.VIEW" />\n                <category android:name="android.intent.category.DEFAULT" />\n                <category android:name="android.intent.category.BROWSABLE" />\n                <data android:scheme="https" android:host="runattend-run.netlify.app" />\n            </intent-filter>\n        </activity>|' "$MANIFEST"
+  sed -i 's|</activity>|    <intent-filter android:autoVerify="true">\n                <action android:name="android.intent.action.VIEW" />\n                <category android:name="android.intent.category.DEFAULT" />\n                <category android:name="android.intent.category.BROWSABLE" />\n                <data android:scheme="https" android:host="runattend-app.vercel.app" />\n            </intent-filter>\n        </activity>|' "$MANIFEST"
 fi
 mkdir -p android/app/src/main/java/com/runattend/ble
 cp "$SRC/BleAdvertiserPlugin.java" android/app/src/main/java/com/runattend/ble/

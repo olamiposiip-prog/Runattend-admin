@@ -2,7 +2,7 @@
 (function(){
   const cap=window.Capacitor;
   if(!cap||!cap.isNativePlatform||!cap.isNativePlatform())return;
-  window.WEB_URL='https://runattend-run.netlify.app';
+  window.WEB_URL='https://runattend-app.vercel.app';
   const APP='Runattend-admin',BUILT=Number('__BUILT__')||0;
   const updater=cap.Plugins&&cap.Plugins.CapacitorUpdater;
   if(!updater)return;
