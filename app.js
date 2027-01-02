@@ -1,5 +1,5 @@
-import {watchForUpdates,codeSheet} from './update.js';
-import {supabase,$,explain,h,when,note,title,button,rows,show,message,accountsPanel,passwordSheet,wireAuthHelpers} from './common.js';
+import {watchForUpdates} from './update.js';
+import {codeSheet,supabase,$,explain,h,when,note,title,button,rows,show,message,accountsPanel,passwordSheet,wireAuthHelpers} from './common.js';
 async function enter(id){
   const {data:p,error}=await supabase.from('profiles').select('*').eq('id',id).single();if(error)throw error;
   if(!['admin','owner'].includes(p.role)){await supabase.auth.signOut();throw new Error('[ACC-05] This is not an administrator account.')}
